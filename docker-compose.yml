@@ -1,0 +1,27 @@
+# Brings up Postgres (OLTP source) + n8n (orchestrator).
+# The pipeline itself runs on the host or in n8n's exec node.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: etl
+      POSTGRES_PASSWORD: etl
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etl -d shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  n8n:
+    image: n8nio/n8n:latest
+    ports: ["5678:5678"]
+    environment:
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: "Africa/Cairo"
+    volumes:
+      - ./n8n:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy

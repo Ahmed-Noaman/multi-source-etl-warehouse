@@ -1,0 +1,30 @@
+{
+  "name": "multi-source-etl",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "hours", "hoursInterval": 6 } ] }
+      },
+      "id": "schedule",
+      "name": "Every 6h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [ 260, 300 ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/project && python -m src.pipeline"
+      },
+      "id": "run-pipeline",
+      "name": "Run ETL pipeline",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [ 520, 300 ]
+    }
+  ],
+  "connections": {
+    "Every 6h": { "main": [ [ { "node": "Run ETL pipeline", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": {},
+  "note": "Import via n8n UI (Workflows > Import from File). The Execute Command node runs the same entrypoint you run locally, so orchestration and manual runs share one code path. Mount the project into the n8n container to expose /data/project."
+}
